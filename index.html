@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080c13">
+<title>谍影协议 · 3D 战术对弈</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="brand-icon" aria-hidden="true">◈</span><div><h1>谍影协议</h1><span>3D 战术对弈 · 改编自 Spy or Lie</span></div></div>
+  <div class="top-actions"><button id="guide">新手训练</button><button id="rules">行动手册</button><button id="new" class="accent">＋ 新对局</button></div>
+</header>
+<main class="layout">
+  <section class="main-col" aria-label="游戏区域">
+    <div class="scorebar">
+      <div class="team blue"><i></i><div><small>蓝方</small><strong>你</strong></div><b id="blueScore">0</b></div>
+      <div class="round"><span id="roundNo">第 01 轮</span><strong id="turnStatus">轮到你</strong><small>夺取的据点才计分</small></div>
+      <div class="team red"><b id="redScore">0</b><div><small>红方电脑</small><strong id="rival">特勤探员</strong></div><i></i></div>
+    </div>
+    <div class="arena" id="arena">
+      <div id="viewport" role="group" aria-label="战场视图"></div>
+      <div class="arena-head"><b><i></i><span id="mapMode">实战推演</span></b><small>05 / 夜幕城区</small></div>
+      <div class="camera"><button id="view" class="active" title="切换倾斜与俯视">3D 视角</button><button id="zin" aria-label="放大">＋</button><button id="zout" aria-label="缩小">－</button><button id="resetCam" title="重置视角">复位</button></div>
+      <div class="intro" id="intro"><span>行动区已就绪</span><b>从中央部署第一枚棋子</b></div>
+      <div class="quiet-board" id="fieldHint">拖动旋转 · 滚轮缩放</div>
+      <div class="legend" aria-label="地图图例"><span><i class="l-move"></i>可部署</span><span><i class="l-target"></i>可选目标</span><span><i class="l-point"></i>已夺取 · 1 分</span></div>
+      <div id="inspect" hidden></div>
+      <div id="banner" class="battle-banner" hidden><span id="battleTag"></span><strong id="battleTitle"></strong><small id="battleNote"></small></div>
+    </div>
+    <div class="hand-panel">
+      <div class="section-head"><div><b>行动牌库</b><small id="remaining">剩余 20 张</small></div><div class="hand-controls"><label id="announceRow" hidden><input type="checkbox" id="announce"> 主动指认</label><button id="rotate" title="两种朝向都合法时切换优先朝向">旋转 <kbd>R</kbd></button></div></div>
+      <div id="hand" class="hand" aria-label="选择行动牌"></div>
+    </div>
+  </section>
+  <aside class="side" aria-label="指挥面板">
+    <section class="panel directive">
+      <div class="kicker"><span></span><b id="actionLabel">行动指令</b><small id="stepBadge">02 / 部署</small></div>
+      <div class="steps" id="steps"><span id="s1"><i>1</i>选牌</span><span id="s2"><i>2</i>选落点</span><span id="s3"><i>3</i>选目标*</span></div>
+      <h2 id="instruction" aria-live="polite">部署你的第一张牌</h2><p id="explanation">点击战场中央的青色六边形。</p>
+      <div id="targetList" class="target-list"></div>
+      <button id="cancel" hidden>取消目标选择</button><button id="pass" class="accent" hidden>跳过回合</button>
+      <div id="lessonDone" hidden><button id="nextLesson" class="accent">下一关 →</button><button id="repeatLesson">重练本关</button></div>
+      <div id="trainingFooter" hidden><button id="leaveTraining">退出训练，返回对局</button></div>
+    </section>
+    <section class="panel primer">
+      <div class="kicker"><span></span><b>核心规则</b><button id="inlineGuide" class="text-link">动手练 →</button></div>
+      <ol><li><strong>连边：</strong>亮边对亮边，暗边对暗边；落点会自动高亮。</li><li><strong>封锁：</strong>同色且亮边相连算一组，堵住最后一个出口就能触发夺取。</li><li><strong>拿分：</strong>插旗据点每个 1 分。别忘了，暗牌可能是能反杀的内鬼。</li></ol>
+    </section>
+    <section class="panel settings">
+      <div class="kicker"><span></span><b>行动设置</b></div>
+      <div class="setting"><label for="level">电脑难度</label><select id="level"><option value="easy">新兵</option><option value="medium" selected>特勤探员</option><option value="hard">情报总监</option></select></div>
+      <div class="setting"><label for="fx">战斗演出</label><select id="fx"><option value="full">完整</option><option value="quick">简短</option><option value="off">关闭</option></select></div>
+      <div class="setting"><label for="sound">行动音效</label><button id="sound" aria-pressed="false">关闭</button></div>
+    </section>
+    <section class="panel intel">
+      <div class="kicker"><span></span><b>行动简报</b><small id="logCount">01</small></div>
+      <ol id="log" aria-label="最近行动"></ol>
+    </section>
+  </aside>
+</main>
+<footer><span>原作：Nate Lorenzen · 中文 3D 同人改编</span><span>本地单机 · 人机对弈</span></footer>
+<dialog id="rulesDialog">
+ <form method="dialog" class="dialog-inner"><div class="dialog-top"><span>行动手册</span><button value="close" aria-label="关闭">×</button></div>
+ <h2>先连边，再封出口</h2><p>你是蓝方。双方各有 20 张牌，轮流放一张。分数只来自已经夺取、插上旗帜的位置；双方出完牌或连续两次跳过时，分高者胜，同分则和。</p>
+ <h3>一次行动怎么做？</h3><ol><li>先选牌，再点青色格。第一张牌只能落在中央。</li><li>棋子有三条交替排列的亮边。新牌必须通过亮边连上至少一张旧牌（不论阵营）；所有接触边都要亮对亮、暗对暗。系统自动适配朝向，两种都合法时可按 R 切换偏好。</li><li>只有主动指认和网络突袭需要再点一个橙色目标。点已有的棋子可查看连接状态；问号代表未公开身份。</li></ol>
+ <h3>围堵会发生什么？</h3><p>同色且亮边相连的棋子共享出口；出口是亮边所指的空格。棋盘边界视为封闭。整组没有出口才会被普通包围夺取，并可能沿相连格连锁翻旗。也可能封死自己：先结算敌方，再检查己方。不能一步恢复到对手上一步前的局面。没合法行动才能跳过。</p>
+ <h3>四种行动牌</h3><dl><dt>特工 ×11</dt><dd>普通部署，靠围堵夺取。</dd><dt>内鬼 ×4</dt><dd>被普通夺取时会反转直接攻占它的棋子，并把自己变成己方据点；该分支停止，不撤回此前已结算的夺取。</dd><dt>抓内鬼专家 ×3</dt><dd>潜伏部署时等同特工；主动指认可选择一个相连的敌方非据点棋子。猜中立即夺取，且专家在对手下一回合受保护；猜错则专家的位置归对手。</dd><dt>网络突袭 ×2</dt><dd>双方各行动五次后解锁。部署到与敌方相连的位置，直接夺取目标（包括据点和内鬼），保留目标朝向；受保护的专家不可选。</dd></dl>
+ <p class="subtle">操作：点击空格部署；拖动旋转、滚轮缩放；键盘可在战场用方向键选合法格、回车确认、Esc 取消选目标。电脑不知道你的隐藏牌。</p><button class="accent" value="close">返回战场</button></form>
+</dialog>
+<dialog id="newDialog"><form method="dialog" class="dialog-inner"><div class="dialog-top"><span>新对局</span><button aria-label="关闭">×</button></div><h2>重新部署</h2><p>开始后，本场对局会清空。</p><label for="first">谁先行动？</label> <select id="first"><option value="0">你 · 蓝方</option><option value="1">电脑 · 红方</option></select><div class="dialog-actions"><button>取消</button><button id="confirmNew" class="accent" value="start">开始对局</button></div></form></dialog>
+<dialog id="endDialog"><form method="dialog" class="dialog-inner"><div class="dialog-top"><span>对局结束</span><button aria-label="关闭">×</button></div><h2 id="endTitle"></h2><p id="endText"></p><div class="dialog-actions"><button>复盘棋局</button><button id="playAgain" class="accent" value="again">再来一局</button></div></form></dialog>
+<script src="vendor/three.js"></script>
+<script src="engine.js"></script>
+<script src="ai.js"></script>
+<script src="scene.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
